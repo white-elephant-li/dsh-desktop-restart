@@ -1,0 +1,49 @@
+{
+  "name": "@local/dsh-desktop-restart",
+  "version": "1.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Adds a Restart action to the DSH Desktop account popup and safely relaunches the Desktop app and its Harness host.",
+  "type": "module",
+  "scripts": {
+    "check": "node --check client.js && node --check index.js && node --check restart-helper.mjs && node --check windows-args.js",
+    "test": "node --test test/windows-args.test.mjs test/route.test.mjs test/restart-e2e.test.mjs",
+    "audit:public": "node scripts/audit-public.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "windows-args.js",
+    "restart-helper.mjs",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-general",
+        "@deepseek-ai/dsh-client-ui-settings-account"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  }
+}

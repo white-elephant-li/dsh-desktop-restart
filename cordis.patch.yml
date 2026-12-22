@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-desktop-restart
+      name: '@local/dsh-desktop-restart'
+      inject: [webServer]

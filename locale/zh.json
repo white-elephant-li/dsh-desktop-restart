@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "重启 DeepSeek Harness",
+    "detail": "docs/DETAIL.zh.md",
+    "description": "在 DSH Desktop 左下角的个人弹窗（账号菜单）中新增「重启」。点击后先弹出中文二次确认框，取消、关闭、按 Esc 或点击遮罩不会执行任何重启操作；点击「确认」后通过插件的 Host 路由和独立中继程序重新启动 DeepSeek Harness Desktop 与其 Harness Host。重启会中断正在运行的对话、任务和工具。重启进行中按钮和请求均单次执行，失败时在弹窗中显示错误并可重试。仅支持 Windows 上的 DSH Desktop 0.3.0-rc.4；为在单占位槽中增加菜单项，启用期间会以兼容实现接管原账号菜单，禁用或卸载后恢复官方菜单，无核心文件改动。"
+  }
+}

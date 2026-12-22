@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+coverage/
+dist/
+*.tgz
+
+# Local runtime and diagnostics
+*.log
+.env
+.env.*
+
+# Local screenshots and machine-specific files
+artifacts/
+screenshots-local/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.local
