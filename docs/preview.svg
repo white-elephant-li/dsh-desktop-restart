@@ -54,19 +54,18 @@
     <path d="M340.2 163h7.6M344.8 160.4 347.4 163l-2.6 2.6" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
-  <!-- Account popup with the highlighted restart row -->
+  <!-- Account popup with the Restart row matching the other rows -->
   <rect x="76" y="119" width="156" height="146" rx="14" fill="#060C18" fill-opacity="0.25"/>
   <rect x="76" y="116" width="156" height="146" rx="14" fill="#FFFFFF"/>
   <circle cx="95" cy="137" r="6" fill="none" stroke="#6B7B94" stroke-width="1.6"/>
   <circle cx="95" cy="137" r="2.2" fill="none" stroke="#6B7B94" stroke-width="1.6"/>
   <rect x="108" y="133" width="42" height="8" rx="4" fill="#6B7B94"/>
+  <text x="216" y="141" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="500" fill="#7B8A9F">Ctrl+,</text>
   <path d="M93 169c2.2-2.4 4.7-2.4 7 0l2.2 2.4-4 4.2-4-4.2 2.2-2.4" stroke="#6B7B94" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="108" y="165" width="52" height="8" rx="4" fill="#6B7B94"/>
 
-  <rect x="82" y="186" width="144" height="35" rx="8" fill="#EAF1FF"/>
-  <circle cx="98" cy="203.5" r="6" fill="#2563EB" fill-opacity="0.12"/>
-  <path d="M101.7 201.4a5 5 0 1 0 .8 5.3M102 198.8v3.5h-3.5" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="112" y="199" width="34" height="9" rx="4.5" fill="#2563EB"/>
+  <path d="M101.7 201.4a5 5 0 1 0 .8 5.3M102 198.8v3.5h-3.5" stroke="#6B7B94" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="108" y="199" width="42" height="8" rx="4" fill="#6B7B94"/>
 
   <rect x="90" y="231" width="122" height="1" rx="0.5" fill="#E2E9F4"/>
   <path d="M92.5 246h5.5v9.5h-5.5M96.4 251h8.2M102.3 248.5l2.5 2.5-2.5 2.5" stroke="#6B7B94" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

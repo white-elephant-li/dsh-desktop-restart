@@ -1,13 +1,21 @@
 {
   "name": "@local/dsh-desktop-restart",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "license": "MIT",
   "description": "Adds a Restart action to the DSH Desktop account popup and safely relaunches the Desktop app and its Harness host.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/white-elephant-li/dsh-desktop-restart.git"
+  },
+  "homepage": "https://github.com/white-elephant-li/dsh-desktop-restart#readme",
+  "bugs": {
+    "url": "https://github.com/white-elephant-li/dsh-desktop-restart/issues"
+  },
   "type": "module",
   "scripts": {
     "check": "node --check client.js && node --check index.js && node --check restart-helper.mjs && node --check windows-args.js",
-    "test": "node --test test/windows-args.test.mjs test/route.test.mjs test/restart-e2e.test.mjs",
+    "test": "node --test test/client.test.mjs test/windows-args.test.mjs test/route.test.mjs test/restart-e2e.test.mjs",
     "audit:public": "node scripts/audit-public.mjs"
   },
   "exports": {
@@ -26,7 +34,9 @@
     "locale/*.json",
     "icon.svg",
     "docs",
-    "README.md"
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md"
   ],
   "dsh": {
     "bundle": {

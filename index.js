@@ -63,6 +63,10 @@ function sendJson(res, status, payload) {
   res.end(writeJsonHead(res, status, payload))
 }
 
+function sendError(res, status, errorCode, error) {
+  sendJson(res, status, { ok: false, errorCode, error })
+}
+
 function sendJsonHead(res, status, payload) {
   writeJsonHead(res, status, payload)
   res.end()
@@ -300,26 +304,22 @@ export function createRestartRoute(ctx, options = {}) {
       return
     }
     if (method !== 'POST') {
-      sendJson(res, 405, { ok: false, errorCode: 'method-not-allowed', error: 'Method not allowed.' })
+      sendError(res, 405, 'method-not-allowed', 'Method not allowed.')
       return
     }
 
     req.resume()
     const contentType = String(req.headers['content-type'] ?? '').split(';', 1)[0].trim().toLowerCase()
     if (contentType !== 'application/json') {
-      sendJson(res, 415, { ok: false, errorCode: 'content-type', error: 'Expected application/json.' })
+      sendError(res, 415, 'content-type', 'Expected application/json.')
       return
     }
     if (req.headers[RESTART_HEADER] !== '1') {
-      sendJson(res, 403, { ok: false, errorCode: 'header', error: `Missing ${RESTART_HEADER}: 1 request header.` })
+      sendError(res, 403, 'header', `Missing ${RESTART_HEADER}: 1 request header.`)
       return
     }
     if (!canRestart) {
-      sendJson(res, 501, {
-        ok: false,
-        errorCode: 'unsupported',
-        error: 'Restart is available only inside the packaged Windows DeepSeek Harness Desktop application.',
-      })
+      sendError(res, 501, 'unsupported', 'Restart is available only inside the packaged Windows DeepSeek Harness Desktop application.')
       return
     }
     if (state.restarting) {
@@ -360,7 +360,7 @@ export function createRestartRoute(ctx, options = {}) {
       state.error = errorMessage(error)
       state.errorCode = 'launch-failed'
       console.error('[dsh-desktop-restart] could not prepare the restart:', error)
-      sendJson(res, 500, { ok: false, errorCode: 'launch-failed', error: state.error })
+      sendError(res, 500, 'launch-failed', state.error)
       return
     }
 

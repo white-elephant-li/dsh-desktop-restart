@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1 — 2026-12-24
+
+- Fixed the Settings shortcut hint in the plugin-supplied account menu: DSH already returns tokenized keycaps (`["Ctrl", "+", ","]` on Windows), and the menu no longer re-joins them with an extra `+`. The hint now displays `Ctrl+,` instead of `Ctrl+++,`.
+- Added `test/client.test.mjs` covering Windows modifier tokens, multi-modifier shortcuts, macOS-symbol keycaps, unavailable shortcuts, and the menu call site; wired it into `npm test`.
+- The Restart row now uses the same transparent resting background, icon color, and shared hover / keyboard-focus / active feedback as the other account-menu rows; the special brand-tinted rest and hover colors were removed.
+- Refactored the client without changing behavior or styling: shared GET/POST request builders and the menu-item selector live in one place, error text is a declarative map, the restart dialog is built by a focused helper, and attempt validity is checked through one predicate.
+- Simplified the Host route with one error-response helper and moved the relaunch helper onto `node:timers/promises` with a named list of helper-only environment variables.
+- Updated the Chinese and English READMEs, bilingual plugin detail documents, preview illustration, and package metadata/public-release checks for this release.
+
 ## 1.1.0 — 2026-12-22
 
 - Redesigned the account popup highlight, confirmation dialog callout, error state, and plugin detail illustration.

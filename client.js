@@ -21,6 +21,16 @@ window.__ModuleLoader__.load({
     const PROFILE_REFRESH_MS = 15000
     const FOCUSABLE_SELECTOR = 'button:not(:disabled), summary, [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
     const DEFAULT_CONTACT_URL = 'https://trtgsjkv6r.feishu.cn/share/base/form/shrcnlCoGElW7MQznGy9r3YYXcg?hide_uid=1&hide_device_info=1&hide_harness_version=1'
+    const MENU_ITEM_SELECTOR = 'button[role="menuitem"]:not([aria-disabled="true"])'
+    const ERROR_TEXT_KEYS = new Map([
+      ['unsupported', 'errorUnsupported'],
+      ['launch-failed', 'errorLaunch'],
+      ['exit-failed', 'errorExit'],
+      ['poll-timeout', 'errorTimeout'],
+      ['network', 'errorNetwork'],
+      ['not-restarting', 'errorNotRestarting'],
+      ['http', 'errorHttp'],
+    ])
 
     const zh = {
       menu: '账号菜单',
@@ -279,22 +289,11 @@ window.__ModuleLoader__.load({
   background: var(--dsw-alias-border-l1);
 }
 
-/* Restart is the primary task of this popup, so it gets a quiet brand tint
-   without changing row height, icon alignment, or the shared hover language. */
+/* Restart keeps only its typographic emphasis. Its resting surface, icon
+   color, and hover/focus/active feedback all come from the shared
+   .ddr-menu-item rules, so it matches every other account-menu row. */
 .ddr-menu-item--restart {
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent);
   font-weight: 500;
-}
-.ddr-menu-item--restart .ddr-menu-icon {
-  color: var(--dsw-alias-brand-primary);
-}
-@media (hover: hover) {
-  .ddr-menu-item--restart:hover:not([aria-disabled="true"]) {
-    background: color-mix(in srgb, var(--dsw-alias-brand-primary) 13%, transparent);
-  }
-}
-.ddr-menu-item--restart:focus-visible {
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
 }
 
 /* Dialog: the shipped 380px card, with an optional icon tile and body callout. */
@@ -660,17 +659,35 @@ window.__ModuleLoader__.load({
       return fetch(url, { ...options, signal: combined })
     }
 
+    function statusRequest(url, timeoutMs, signal) {
+      return requestWithTimeout(url, {
+        method: 'GET',
+        headers: { accept: 'application/json' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+      }, timeoutMs, signal)
+    }
+
+    function restartRequest(url, timeoutMs, signal) {
+      return requestWithTimeout(url, {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'content-type': 'application/json',
+          [RESTART_HEADER]: '1',
+        },
+        body: '{}',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      }, timeoutMs, signal)
+    }
+
     function errorText(t, error) {
-      switch (error?.code) {
-        case 'unsupported': return t('errorUnsupported')
-        case 'launch-failed': return t('errorLaunch')
-        case 'exit-failed': return t('errorExit')
-        case 'poll-timeout': return t('errorTimeout')
-        case 'network': return t('errorNetwork')
-        case 'not-restarting': return t('errorNotRestarting')
-        case 'http': return t('errorHttp')
-        default: return t('errorGeneric')
-      }
+      return t(ERROR_TEXT_KEYS.get(error?.code) ?? 'errorGeneric')
+    }
+
+    function isRestartingPhase(phase) {
+      return phase === 'starting' || phase === 'restarting'
     }
 
     function buildContactUrl(config, context) {
@@ -1026,6 +1043,8 @@ window.__ModuleLoader__.load({
       const abortRef = React.useRef(null)
       const mountedRef = React.useRef(true)
 
+      const isCurrentAttempt = (attempt) => mountedRef.current && attempt === attemptRef.current
+
       React.useEffect(() => {
         mountedRef.current = true
         return () => {
@@ -1036,14 +1055,14 @@ window.__ModuleLoader__.load({
       }, [])
 
       const fail = (attempt, code, detail) => {
-        if (!mountedRef.current || attempt !== attemptRef.current) return
+        if (!isCurrentAttempt(attempt)) return
         inFlightRef.current = false
         phaseRef.current = 'error'
         setState({ open: true, phase: 'error', error: { code, detail } })
       }
 
       const beginPolling = (attempt, url, signal) => {
-        if (!mountedRef.current || attempt !== attemptRef.current) return
+        if (!isCurrentAttempt(attempt)) return
         phaseRef.current = 'restarting'
         setState(previous => ({ ...previous, open: true, phase: 'restarting', error: null }))
         void waitForRestart(attempt, url, signal)
@@ -1051,21 +1070,16 @@ window.__ModuleLoader__.load({
 
       const waitForRestart = async (attempt, url, signal) => {
         const deadline = Date.now() + RESTART_TIMEOUT_MS
-        while (mountedRef.current && attempt === attemptRef.current && !signal.aborted && Date.now() < deadline) {
+        while (isCurrentAttempt(attempt) && !signal.aborted && Date.now() < deadline) {
           await delay(POLL_INTERVAL_MS, signal)
-          if (!mountedRef.current || attempt !== attemptRef.current || signal.aborted) return
+          if (!isCurrentAttempt(attempt) || signal.aborted) return
           let response
           try {
-            response = await requestWithTimeout(url, {
-              method: 'GET',
-              headers: { accept: 'application/json' },
-              credentials: 'same-origin',
-              cache: 'no-store',
-            }, POLL_TIMEOUT_MS, signal)
+            response = await statusRequest(url, POLL_TIMEOUT_MS, signal)
           } catch {
             continue
           }
-          if (!mountedRef.current || attempt !== attemptRef.current || signal.aborted) return
+          if (!isCurrentAttempt(attempt) || signal.aborted) return
           if (response.status === 401 || response.status === 403) {
             fail(attempt, 'http', `HTTP ${response.status}`)
             return
@@ -1085,25 +1099,15 @@ window.__ModuleLoader__.load({
           fail(attempt, 'not-restarting')
           return
         }
-        if (mountedRef.current && attempt === attemptRef.current && !signal.aborted) fail(attempt, 'poll-timeout')
+        if (isCurrentAttempt(attempt) && !signal.aborted) fail(attempt, 'poll-timeout')
       }
 
       const executeAttempt = async (attempt, url, signal) => {
         let response
         try {
-          response = await requestWithTimeout(url, {
-            method: 'POST',
-            headers: {
-              accept: 'application/json',
-              'content-type': 'application/json',
-              [RESTART_HEADER]: '1',
-            },
-            body: '{}',
-            credentials: 'same-origin',
-            cache: 'no-store',
-          }, PREPARE_TIMEOUT_MS, signal)
+          response = await restartRequest(url, PREPARE_TIMEOUT_MS, signal)
         } catch (error) {
-          if (!mountedRef.current || attempt !== attemptRef.current || signal.aborted) return
+          if (!isCurrentAttempt(attempt) || signal.aborted) return
           if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
             fail(attempt, 'network')
             return
@@ -1112,15 +1116,10 @@ window.__ModuleLoader__.load({
           // closing. Probe the Host before deciding that nothing happened.
           let status = null
           try {
-            const probe = await requestWithTimeout(url, {
-              method: 'GET',
-              headers: { accept: 'application/json' },
-              credentials: 'same-origin',
-              cache: 'no-store',
-            }, PROBE_TIMEOUT_MS, signal)
+            const probe = await statusRequest(url, PROBE_TIMEOUT_MS, signal)
             status = await readJson(probe)
           } catch { /* connection refused while restarting */ }
-          if (!mountedRef.current || attempt !== attemptRef.current || signal.aborted) return
+          if (!isCurrentAttempt(attempt) || signal.aborted) return
           if (status?.error) {
             fail(attempt, status.errorCode ?? 'exit-failed', status.error)
           } else if (status?.restarting === true) {
@@ -1135,7 +1134,7 @@ window.__ModuleLoader__.load({
           return
         }
         const payload = await readJson(response)
-        if (!mountedRef.current || attempt !== attemptRef.current || signal.aborted) return
+        if (!isCurrentAttempt(attempt) || signal.aborted) return
         if (response.status === 202 && payload?.ok) {
           beginPolling(attempt, url, signal)
           return
@@ -1164,7 +1163,7 @@ window.__ModuleLoader__.load({
       }
 
       const confirm = () => {
-        if (inFlightRef.current || phaseRef.current === 'starting' || phaseRef.current === 'restarting') return
+        if (inFlightRef.current || isRestartingPhase(phaseRef.current)) return
         beginAttempt()
       }
 
@@ -1185,6 +1184,78 @@ window.__ModuleLoader__.load({
       }
 
       return { ...state, openConfirm, close, confirm, retry }
+    }
+
+    function createRestartDialog(restart, cancelRef, closeRef, t) {
+      if (!restart.open) return null
+      const busy = isRestartingPhase(restart.phase)
+      const failed = restart.phase === 'error'
+      let title
+      let description
+      let descriptionVariant = 'plain'
+      let children = null
+      let actions = null
+      let tone = 'brand'
+      let icon = Icons.restart(20, 1.5)
+      let descriptionAlert = false
+      let dialogRole = 'dialog'
+      let initialFocusRef = null
+
+      if (restart.phase === 'confirm') {
+        title = t('restartTitle')
+        description = t('restartBody')
+        descriptionVariant = 'warning'
+        initialFocusRef = cancelRef
+        actions = h(React.Fragment, null,
+          h('button', { ref: cancelRef, type: 'button', className: 'ddr-btn ddr-btn-outline', onClick: restart.close }, t('cancel')),
+          h('button', { type: 'button', className: 'ddr-btn ddr-btn-primary', onClick: restart.confirm }, t('confirm')))
+      } else if (busy) {
+        title = restart.phase === 'starting' ? t('restartPreparingTitle') : t('restartingTitle')
+        description = restart.phase === 'starting' ? t('restartPreparingBody') : t('restartingBody')
+        descriptionVariant = 'status'
+      } else if (failed) {
+        title = t('restartFailedTitle')
+        description = errorText(t, restart.error)
+        descriptionAlert = true
+        tone = 'danger'
+        icon = Icons.alert(20, 1.45)
+        dialogRole = 'alertdialog'
+        initialFocusRef = closeRef
+        const rawDetail = typeof restart.error?.detail === 'string' ? restart.error.detail : ''
+        const detail = rawDetail.length > 400 ? `${rawDetail.slice(0, 397)}…` : rawDetail
+        children = h(React.Fragment, null,
+          h('p', { className: 'ddr-dialog-hint' }, t('restartErrorHint')),
+          detail ? h('details', { className: 'ddr-tech-details' },
+            h('summary', { className: 'ddr-tech-details-toggle' }, t('technicalDetailsLabel')),
+            h('pre', { className: 'ddr-tech-details-body' }, detail)) : null)
+        actions = h(React.Fragment, null,
+          h('button', { ref: closeRef, type: 'button', className: 'ddr-btn ddr-btn-outline', onClick: restart.close }, t('close')),
+          h('button', { type: 'button', className: 'ddr-btn ddr-btn-primary', onClick: restart.retry }, t('retry')))
+      }
+
+      return h(Dialog, {
+        title,
+        description,
+        descriptionVariant,
+        descriptionAlert,
+        tone,
+        icon,
+        role: dialogRole,
+        busy,
+        onClose: restart.close,
+        dismissible: !busy,
+        initialFocusRef,
+        t,
+        children,
+        actions,
+      })
+    }
+
+    // DSH returns already-tokenized keycaps (on Windows the '+' separators are
+    // their own entries), so concatenate them instead of adding more separators.
+    function formatShortcutHint(settingsShortcut) {
+      const keys = settingsShortcut?.keys
+      return Array.isArray(keys) ? keys.join('') : ''
     }
 
     function DesktopAccountMenu({
@@ -1230,10 +1301,10 @@ window.__ModuleLoader__.load({
         updateMenuPosition()
         const frame = requestAnimationFrame(() => {
           updateMenuPosition()
-          const first = menuRef.current?.querySelector('button[role="menuitem"]:not([aria-disabled="true"])')
+          const first = menuRef.current?.querySelector(MENU_ITEM_SELECTOR)
           focusElement(first)
         })
-        const items = () => Array.from(menuRef.current?.querySelectorAll('button[role="menuitem"]:not([aria-disabled="true"])') ?? [])
+        const items = () => Array.from(menuRef.current?.querySelectorAll(MENU_ITEM_SELECTOR) ?? [])
         const onPointerDown = (event) => {
           if (triggerRef.current?.contains(event.target) || menuRef.current?.contains(event.target)) return
           closeMenu(false)
@@ -1321,7 +1392,7 @@ window.__ModuleLoader__.load({
           id: 'settings',
           label: t('settings'),
           icon: Icons.settings(14),
-          shortcut: settingsShortcut?.keys?.join('+') ?? '',
+          shortcut: formatShortcutHint(settingsShortcut),
           onSelect: () => choose(() => openSettings()),
         },
         {
@@ -1334,7 +1405,7 @@ window.__ModuleLoader__.load({
           id: 'restart',
           label: t('restart'),
           icon: Icons.restart(14),
-          accent: true,
+          emphasis: true,
           onSelect: () => choose(restart.openConfirm),
         },
         signedIn
@@ -1363,68 +1434,8 @@ window.__ModuleLoader__.load({
           signOut: signOutAccount,
           t,
         })
-      } else if (restart.open) {
-        const busy = restart.phase === 'starting' || restart.phase === 'restarting'
-        const failed = restart.phase === 'error'
-        let title
-        let description
-        let descriptionVariant = 'plain'
-        let children = null
-        let actions = null
-        let tone = 'brand'
-        let icon = Icons.restart(20, 1.5)
-        let descriptionAlert = false
-        let dialogRole = 'dialog'
-        let initialFocusRef = null
-
-        if (restart.phase === 'confirm') {
-          title = t('restartTitle')
-          description = t('restartBody')
-          descriptionVariant = 'warning'
-          initialFocusRef = cancelRef
-          actions = h(React.Fragment, null,
-            h('button', { ref: cancelRef, type: 'button', className: 'ddr-btn ddr-btn-outline', onClick: restart.close }, t('cancel')),
-            h('button', { type: 'button', className: 'ddr-btn ddr-btn-primary', onClick: restart.confirm }, t('confirm')))
-        } else if (restart.phase === 'starting' || restart.phase === 'restarting') {
-          title = restart.phase === 'starting' ? t('restartPreparingTitle') : t('restartingTitle')
-          description = restart.phase === 'starting' ? t('restartPreparingBody') : t('restartingBody')
-          descriptionVariant = 'status'
-        } else if (failed) {
-          title = t('restartFailedTitle')
-          description = errorText(t, restart.error)
-          descriptionAlert = true
-          tone = 'danger'
-          icon = Icons.alert(20, 1.45)
-          dialogRole = 'alertdialog'
-          initialFocusRef = closeRef
-          const rawDetail = typeof restart.error?.detail === 'string' ? restart.error.detail : ''
-          const detail = rawDetail.length > 400 ? `${rawDetail.slice(0, 397)}…` : rawDetail
-          children = h(React.Fragment, null,
-            h('p', { className: 'ddr-dialog-hint' }, t('restartErrorHint')),
-            detail ? h('details', { className: 'ddr-tech-details' },
-              h('summary', { className: 'ddr-tech-details-toggle' }, t('technicalDetailsLabel')),
-              h('pre', { className: 'ddr-tech-details-body' }, detail)) : null)
-          actions = h(React.Fragment, null,
-            h('button', { ref: closeRef, type: 'button', className: 'ddr-btn ddr-btn-outline', onClick: restart.close }, t('close')),
-            h('button', { type: 'button', className: 'ddr-btn ddr-btn-primary', onClick: restart.retry }, t('retry')))
-        }
-
-        dialog = h(Dialog, {
-          title,
-          description,
-          descriptionVariant,
-          descriptionAlert,
-          tone,
-          icon,
-          role: dialogRole,
-          busy,
-          onClose: restart.close,
-          dismissible: !busy,
-          initialFocusRef,
-          t,
-          children,
-          actions,
-        })
+      } else {
+        dialog = createRestartDialog(restart, cancelRef, closeRef, t)
       }
 
       return h(React.Fragment, null,
@@ -1457,7 +1468,7 @@ window.__ModuleLoader__.load({
               h('button', {
                 type: 'button',
                 role: 'menuitem',
-                className: `ddr-menu-item${item.accent ? ' ddr-menu-item--restart' : ''}`,
+                className: `ddr-menu-item${item.emphasis ? ' ddr-menu-item--restart' : ''}`,
                 tabIndex: -1,
                 'aria-disabled': item.disabled ? 'true' : undefined,
                 onClick: () => { if (!item.disabled) item.onSelect() },
@@ -1499,6 +1510,8 @@ window.__ModuleLoader__.load({
 
     return {
       inject: ['slots', 'locale', 'remote', 'remote.account', 'accountUi'],
+      // Exposed for the public-release regression test; DSH only consumes inject/apply.
+      formatShortcutHint,
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-desktop-restart: locale')
         if (!isDesktopClient()) return

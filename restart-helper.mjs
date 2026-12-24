@@ -11,6 +11,15 @@
 import { spawn } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+
+const HELPER_ONLY_ENV_KEYS = [
+  'ELECTRON_RUN_AS_NODE',
+  'NODE_CHANNEL_FD',
+  'NODE_CHANNEL_SERIALIZATION_MODE',
+  'NODE_UNIQUE_ID',
+  'ELECTRON_NO_ATTACH_CONSOLE',
+]
 
 const specPath = process.argv[2]
 if (typeof specPath !== 'string' || specPath === '') {
@@ -28,7 +37,6 @@ try {
 
 const logPath = typeof spec.logPath === 'string' ? spec.logPath : join(dirname(specPath), 'restart.log')
 const cancelPath = typeof spec.cancelPath === 'string' ? spec.cancelPath : `${specPath}.cancel`
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const log = (message) => {
   try { appendFileSync(logPath, `[${new Date().toISOString()}] [restart-helper] ${message}\n`) } catch { /* best effort */ }
 }
@@ -54,13 +62,7 @@ async function waitForExit(pid, timeoutMs) {
 
 function cleanAppEnvironment() {
   const env = { ...process.env }
-  for (const key of [
-    'ELECTRON_RUN_AS_NODE',
-    'NODE_CHANNEL_FD',
-    'NODE_CHANNEL_SERIALIZATION_MODE',
-    'NODE_UNIQUE_ID',
-    'ELECTRON_NO_ATTACH_CONSOLE',
-  ]) delete env[key]
+  for (const key of HELPER_ONLY_ENV_KEYS) delete env[key]
   return env
 }
 

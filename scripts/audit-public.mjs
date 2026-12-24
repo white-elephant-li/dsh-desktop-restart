@@ -32,6 +32,8 @@ const requiredFiles = [
   '.gitignore',
   'LICENSE',
   'README.md',
+  'README.en.md',
+  'CHANGELOG.md',
   'client.js',
   'cordis.patch.yml',
   'docs/DETAIL.md',
@@ -171,7 +173,7 @@ try {
   if (!manifest.license) addFinding('package.json', 0, 'license must be declared')
   if (manifest.private !== true) addFinding('package.json', 0, 'keep private=true until an intentional npm release')
   const expectedFiles = [
-    'client.js', 'cordis.patch.yml', 'docs', 'icon.svg', 'index.js', 'locale/*.json',
+    'CHANGELOG.md', 'client.js', 'cordis.patch.yml', 'docs', 'icon.svg', 'index.js', 'locale/*.json',
     'README.md', 'restart-helper.mjs', 'windows-args.js',
   ]
   for (const requiredFile of expectedFiles) {

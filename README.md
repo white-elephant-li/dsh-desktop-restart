@@ -1,14 +1,21 @@
 # 重启 DeepSeek Harness Desktop
 
+简体中文 | [English](README.en.md)
+
 一个完整、可安装的 DSH Desktop 插件。它在左下角个人弹窗（账号菜单）中提供醒目的「重启」入口，并通过中文二次确认、防重复请求与可重试的错误反馈，安全地重新启动 DeepSeek Harness Desktop 及其 Harness Host。
 
 插件只使用 DSH 的 bundle、Client slot 与 Host Web 路由扩展点，不改动 DSH Desktop 的核心文件；禁用或卸载后会自动恢复官方账号菜单并移除路由。
 
-![重启入口界面预览](docs/preview.svg)
+GitHub 仓库：<https://github.com/white-elephant-li/dsh-desktop-restart> · Releases：<https://github.com/white-elephant-li/dsh-desktop-restart/releases>
+
+Windows 下，菜单中「设置」右侧会按官方格式显示快捷键提示 `Ctrl+,`。
+
+![重启入口界面预览（设置快捷键提示为 Ctrl+,）](docs/preview.svg)
 
 ## 功能特性
 
-- **与现有菜单一致**：沿用官方账号菜单的宽度、行高、图标栅格和圆角；「重启」使用轻量品牌底色和图标强调，并在账号操作前加入分隔线。
+- **与现有菜单一致**：沿用官方账号菜单的宽度、行高、图标栅格和圆角；「重启」与其他菜单项共用透明底色、文字与图标颜色，以及一致的悬停 / 键盘焦点反馈，并在账号操作前加入分隔线。
+- **准确的快捷键提示**：直接使用 DSH 提供的键帽片段显示「设置」快捷键。官方在 Windows 上返回 `["Ctrl", "+", ","]`，其中 `"+"` 是独立分隔片段；插件不再二次拼接，因此显示为 `Ctrl+,`，不会出现 `Ctrl+++,`。
 - **清晰的二次确认**：标题为「重启 Harness？」，使用带图标的品牌色标题块和警示说明，明确提示会中断正在运行的对话、任务和工具。
 - **安全的取消语义**：「取消」、右上角关闭、`Esc` 和点击遮罩只关闭弹窗，不发送请求、不写文件、不退出进程；默认焦点位于「取消」。
 - **完整的键盘与无障碍支持**：菜单支持方向键、`Home`/`End`、`Esc` 与自然的 `Tab` 离开；弹窗包含焦点约束、`aria-modal`、`aria-busy`、`aria-live` 与关闭后的焦点恢复。
@@ -19,7 +26,7 @@
 
 ## 界面行为
 
-1. 打开左下角个人弹窗，菜单依次提供「设置」「意见反馈」「重启」，分隔线之后是「退出登录」或「登录」。
+1. 打开左下角个人弹窗，菜单依次提供「设置」「意见反馈」「重启」；「设置」右侧显示官方快捷键提示（Windows 为 `Ctrl+,`），分隔线之后是「退出登录」或「登录」。
 2. 点击「重启」后出现确认框，标题为「重启 Harness？」，正文为：
    > 重启会中断当前正在运行的对话、任务和工具，并重新启动 DeepSeek Harness。确定现在重启吗？
 3. 点击「取消」、关闭按钮、按 `Esc` 或点击遮罩：只关闭弹窗，无副作用。
@@ -30,7 +37,7 @@
 
 ### 通过 DSH Desktop 图形界面
 
-1. 获取本仓库（或下载 Release 中的插件打包件并解压）。
+1. 从 GitHub 下载本仓库源码 ZIP，或下载 Release 中的插件打包件并解压。
 2. 打开 DSH Desktop 的「插件」页面，选择「添加插件」，指定本目录。
 3. 在「已安装插件」中确认「重启 DeepSeek Harness」已启用。
 4. 如页面尚未刷新，重新加载一次 Desktop 窗口。打开左下角个人弹窗即可看到「重启」。
@@ -50,7 +57,7 @@
 { "action": "set_plugin", "target": "dsh-desktop-restart", "enabled": true }
 ```
 
-`target` 以插件列表显示的实际 entry id 为准。包名中的 `@local` 是 DSH 本地 bundle 的命名约定，不包含个人或机器信息；如果计划发布到 npm，可改为自己的作用域并重新安装。
+`target` 以插件列表显示的实际 entry id 为准。包名中的 `@local` 是 DSH 本地 bundle 的命名约定，不包含个人或机器信息；本仓库通过 GitHub 发布，不依赖 npm。如需发布到 npm，可改为自己的作用域并重新安装。
 
 ### 从源码进行本地验证
 
@@ -108,7 +115,7 @@ DSH Desktop `0.3.0-rc.4` 的 preload/API 没有暴露“重启应用”的方法
 
 - 仅在 **Windows 11 + DSH Desktop `0.3.0-rc.4`** 上验证；`engines.dsh` 声明为 `^0.3.0-rc.4`。
 - 普通 `dsh web` 不会渲染该入口；Host 路由会以 `501 unsupported` 拒绝重启。
-- 官方账号菜单所在的 `settings.launcher` 是单占位槽，且没有单独的菜单项子槽。因此插件启用期间以兼容实现接管整个账号菜单，保留「设置」「意见反馈」「登录 / 退出登录」操作；禁用或卸载后立即恢复官方实现。升级 DSH 后如官方菜单新增了操作，需要同步适配。
+- 官方账号菜单所在的 `settings.launcher` 是单占位槽，且没有单独的菜单项子槽。因此插件启用期间以兼容实现接管整个账号菜单，保留「设置」「意见反馈」「登录 / 退出登录」操作；禁用或卸载后立即恢复官方实现。「设置」快捷键提示直接使用 DSH 返回的键帽片段，由 `test/client.test.mjs` 覆盖 Windows 重复加号回归、多修饰键、macOS 符号和无快捷键场景；升级 DSH 后如官方菜单或快捷键数据结构有变化，需要同步适配。
 - 该实现依赖 Desktop 主进程与 Harness Host 的父子进程关系，以及 Windows 进程命令行查询。若 Desktop 以不兼容的自定义外壳启动，会拒绝退出以避免误杀其他进程。
 - 重启会关闭并重新打开整个 Desktop 窗口，正在运行的会话会被中断；建议先保存重要内容。
 
@@ -125,16 +132,24 @@ dsh-desktop-restart/
 ├─ icon.svg                  # 插件图标
 ├─ docs/                     # 功能预览图与本地化详情文档
 ├─ scripts/audit-public.mjs  # 上传前隐私与发布检查
-├─ test/                     # 单元测试、路由测试与进程链端到端测试
+├─ test/                     # Client 快捷键回归、单元测试、路由测试与进程链端到端测试
 ├─ .github/workflows/ci.yml  # Windows CI
 ├─ LICENSE                   # MIT
+├─ CHANGELOG.md              # 版本更新记录
+├─ README.en.md              # English README
 └─ package.json
 ```
 
+## 更新记录
+
+当前版本 `1.1.1` 修正了插件接管账号菜单后「设置」快捷键提示被重复拼接为 `Ctrl+++,` 的问题（现按官方键帽片段显示为 `Ctrl+,`），统一了「重启」菜单行与其他菜单项的底色、图标颜色及悬停 / 键盘焦点反馈，并完成了不改变行为的内部整理。完整变更见 [CHANGELOG.md](CHANGELOG.md)，各版本的 GitHub Release 见 [Releases](https://github.com/white-elephant-li/dsh-desktop-restart/releases)。
+
 ## English
 
-`dsh-desktop-restart` adds a polished **Restart** action to the DSH Desktop account popup. It uses the same compact menu language as the shipped launcher, highlights the restart row with a restrained brand tint, and opens a confirmation dialog that clearly explains running chats, tasks, and tools will be interrupted. Cancel, close, Escape, and mask clicks perform no action. Confirm starts a single-flight, authenticated Host route that launches a detached relauncher and restarts the Desktop app with its original executable arguments.
+A complete English README is available at [README.en.md](README.en.md).
 
-Only Windows DSH Desktop `0.3.0-rc.4` is supported. Because the account launcher is a single-occupant slot, the plugin supplies a compatible account menu while enabled; disabling or removing it restores the shipped menu automatically. Logs contain only local PIDs, timestamps, and startup results and are stored under `$DSH_HOME/dsh-desktop-restart/`.
+`dsh-desktop-restart` adds a polished **Restart** action to the DSH Desktop account popup. It uses the same compact menu language as the shipped launcher, preserves the official Settings shortcut hint (`Ctrl+,` on Windows), gives the restart row the same transparent resting surface, icon color, and hover/focus feedback as every other menu row, and opens a confirmation dialog that clearly explains running chats, tasks, and tools will be interrupted. Cancel, close, Escape, and mask clicks perform no action. Confirm starts a single-flight, authenticated Host route that launches a detached relauncher and restarts the Desktop app with its original executable arguments.
 
-Run `npm test`, `npm run check`, and `npm run audit:public` before publishing. See [LICENSE](LICENSE) for license terms.
+Only Windows DSH Desktop `0.3.0-rc.4` is supported. Because the account launcher is a single-occupant slot, the plugin supplies a compatible account menu while enabled; disabling or removing it restores the shipped menu automatically. Version `1.1.1` fixes the duplicate-plus Settings shortcut hint introduced by re-joining DSH's already-tokenized keycaps; the hint now uses the official tokens and renders `Ctrl+,`. Logs contain only local PIDs, timestamps, and startup results and are stored under `$DSH_HOME/dsh-desktop-restart/`.
+
+Run `npm run check`, `npm test`, and `npm run audit:public` before publishing; the test suite includes a regression check for the Settings shortcut hint. See [CHANGELOG.md](CHANGELOG.md) for changes and [LICENSE](LICENSE) for license terms.
