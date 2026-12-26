@@ -134,7 +134,7 @@ dsh-desktop-restart/
 ├─ scripts/audit-public.mjs  # Pre-release privacy audit
 ├─ test/                     # Client shortcut/style regression, unit, route, and end-to-end tests
 ├─ .github/workflows/ci.yml  # Windows CI
-├─ LICENSE                   # MIT
+├─ LICENSE                   # MITNC-1.0
 ├─ CHANGELOG.md              # Release notes
 ├─ README.en.md              # English README (this file)
 └─ package.json
@@ -146,4 +146,4 @@ Version `1.1.1` fixes the Settings shortcut hint (now `Ctrl+,` from DSH's own ke
 
 ## License
 
-[MIT](LICENSE)
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)

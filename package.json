@@ -2,7 +2,7 @@
   "name": "@local/dsh-desktop-restart",
   "version": "1.1.1",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Adds a Restart action to the DSH Desktop account popup and safely relaunches the Desktop app and its Harness host.",
   "repository": {
     "type": "git",

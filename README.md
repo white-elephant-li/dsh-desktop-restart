@@ -134,7 +134,7 @@ dsh-desktop-restart/
 ├─ scripts/audit-public.mjs  # 上传前隐私与发布检查
 ├─ test/                     # Client 快捷键回归、单元测试、路由测试与进程链端到端测试
 ├─ .github/workflows/ci.yml  # Windows CI
-├─ LICENSE                   # MIT
+├─ LICENSE                   # MITNC-1.0
 ├─ CHANGELOG.md              # 版本更新记录
 ├─ README.en.md              # English README
 └─ package.json
@@ -153,3 +153,7 @@ A complete English README is available at [README.en.md](README.en.md).
 Only Windows DSH Desktop `0.3.0-rc.4` is supported. Because the account launcher is a single-occupant slot, the plugin supplies a compatible account menu while enabled; disabling or removing it restores the shipped menu automatically. Version `1.1.1` fixes the duplicate-plus Settings shortcut hint introduced by re-joining DSH's already-tokenized keycaps; the hint now uses the official tokens and renders `Ctrl+,`. Logs contain only local PIDs, timestamps, and startup results and are stored under `$DSH_HOME/dsh-desktop-restart/`.
 
 Run `npm run check`, `npm test`, and `npm run audit:public` before publishing; the test suite includes a regression check for the Settings shortcut hint. See [CHANGELOG.md](CHANGELOG.md) for changes and [LICENSE](LICENSE) for license terms.
+
+## 许可
+
+本项目以 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) 发布。

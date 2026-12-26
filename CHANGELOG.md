@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Relicensed this repository from MIT to the MIT + NO CLAUDE License (MITNC-1.0); see [LICENSE](LICENSE). Copies and releases published before this change remain under MIT.
+
 ## 1.1.1 — 2026-12-24
 
 - Fixed the Settings shortcut hint in the plugin-supplied account menu: DSH already returns tokenized keycaps (`["Ctrl", "+", ","]` on Windows), and the menu no longer re-joins them with an extra `+`. The hint now displays `Ctrl+,` instead of `Ctrl+++,`.
