@@ -71,7 +71,7 @@ npm run audit:public
 
 ## 重启机制的接入点
 
-DSH Desktop `0.3.0-rc.4` 的 preload/API 没有暴露“重启应用”的方法，Host 也没有 `ctx.appExit` 或现成的重启服务。因此本插件在自身 Host 中提供完整接入点：
+DSH Desktop `0.4.0-rc.1` 与 `0.4.0-rc.2` 的 preload/API 都没有向插件暴露“重启应用”的方法，Host 也没有 `ctx.appExit` 或现成的重启服务。因此本插件在自身 Host 中提供完整接入点：
 
 | 组成部分 | 位置 | 作用 |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ DSH Desktop `0.3.0-rc.4` 的 preload/API 没有暴露“重启应用”的方法
 
 ## 兼容性与已知限制
 
-- 仅在 **Windows 11 + DSH Desktop `0.3.0-rc.4`** 上验证；`engines.dsh` 声明为 `^0.3.0-rc.4`。
+- 支持 **Windows 11 + DSH Desktop `0.4.0-rc.1` / `0.4.0-rc.2`**；`engines.dsh` 声明为 `^0.4.0-rc.1`。重启流程已在 `0.4.0-rc.2` 上实测成功。
 - 普通 `dsh web` 不会渲染该入口；Host 路由会以 `501 unsupported` 拒绝重启。
 - 官方账号菜单所在的 `settings.launcher` 是单占位槽，且没有单独的菜单项子槽。因此插件启用期间以兼容实现接管整个账号菜单，保留「设置」「意见反馈」「登录 / 退出登录」操作；禁用或卸载后立即恢复官方实现。「设置」快捷键提示直接使用 DSH 返回的键帽片段，由 `test/client.test.mjs` 覆盖 Windows 重复加号回归、多修饰键、macOS 符号和无快捷键场景；升级 DSH 后如官方菜单或快捷键数据结构有变化，需要同步适配。
 - 该实现依赖 Desktop 主进程与 Harness Host 的父子进程关系，以及 Windows 进程命令行查询。若 Desktop 以不兼容的自定义外壳启动，会拒绝退出以避免误杀其他进程。
@@ -142,7 +142,7 @@ dsh-desktop-restart/
 
 ## 更新记录
 
-当前版本 `1.1.1` 修正了插件接管账号菜单后「设置」快捷键提示被重复拼接为 `Ctrl+++,` 的问题（现按官方键帽片段显示为 `Ctrl+,`），统一了「重启」菜单行与其他菜单项的底色、图标颜色及悬停 / 键盘焦点反馈，并完成了不改变行为的内部整理。完整变更见 [CHANGELOG.md](CHANGELOG.md)，各版本的 GitHub Release 见 [Releases](https://github.com/white-elephant-li/dsh-desktop-restart/releases)。
+当前版本 `1.1.2` 支持 DSH Desktop `0.4.0-rc.1` 与 `0.4.0-rc.2`：更新版本要求、将 Client 的关联服务注入键迁移为当前规范的 `remote:account`，并在 `0.4.0-rc.2` 上验证认证重启流程成功。原有菜单、确认弹窗、重启状态机和进程中继行为不变。完整变更见 [CHANGELOG.md](CHANGELOG.md)，各版本的 GitHub Release 见 [Releases](https://github.com/white-elephant-li/dsh-desktop-restart/releases)。
 
 ## English
 
@@ -150,7 +150,7 @@ A complete English README is available at [README.en.md](README.en.md).
 
 `dsh-desktop-restart` adds a polished **Restart** action to the DSH Desktop account popup. It uses the same compact menu language as the shipped launcher, preserves the official Settings shortcut hint (`Ctrl+,` on Windows), gives the restart row the same transparent resting surface, icon color, and hover/focus feedback as every other menu row, and opens a confirmation dialog that clearly explains running chats, tasks, and tools will be interrupted. Cancel, close, Escape, and mask clicks perform no action. Confirm starts a single-flight, authenticated Host route that launches a detached relauncher and restarts the Desktop app with its original executable arguments.
 
-Only Windows DSH Desktop `0.3.0-rc.4` is supported. Because the account launcher is a single-occupant slot, the plugin supplies a compatible account menu while enabled; disabling or removing it restores the shipped menu automatically. Version `1.1.1` fixes the duplicate-plus Settings shortcut hint introduced by re-joining DSH's already-tokenized keycaps; the hint now uses the official tokens and renders `Ctrl+,`. Logs contain only local PIDs, timestamps, and startup results and are stored under `$DSH_HOME/dsh-desktop-restart/`.
+Windows DSH Desktop `0.4.0-rc.1` and `0.4.0-rc.2` are supported. Because the account launcher is a single-occupant slot, the plugin supplies a compatible account menu while enabled; disabling or removing it restores the shipped menu automatically. Version `1.1.2` supports both DSH versions, migrates the Client's associated service injection key to `remote:account`, and has verified the authenticated restart flow on `0.4.0-rc.2`; the account menu, confirmation dialog, restart state machine, and process helper behavior are unchanged. Logs contain only local PIDs, timestamps, and startup results and are stored under `$DSH_HOME/dsh-desktop-restart/`.
 
 Run `npm run check`, `npm test`, and `npm run audit:public` before publishing; the test suite includes a regression check for the Settings shortcut hint. See [CHANGELOG.md](CHANGELOG.md) for changes and [LICENSE](LICENSE) for license terms.
 

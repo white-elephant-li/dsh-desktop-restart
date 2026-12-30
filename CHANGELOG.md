@@ -4,6 +4,13 @@
 
 - Relicensed this repository from MIT to the MIT + NO CLAUDE License (MITNC-1.0); see [LICENSE](LICENSE). Copies and releases published before this change remain under MIT.
 
+## 1.1.2 — 2026-12-30
+
+- Updated `engines.dsh` to `^0.4.0-rc.1`, supporting DSH Desktop `0.4.0-rc.1` and `0.4.0-rc.2`; version 1.1.1 had refused to load on rc.1 as `incompatible-version`.
+- Migrated the Client's associated service injection key from legacy `remote.account` to the current Cordis syntax `remote:account`; `ctx.remote.account` property access, the account menu, confirmation dialog, restart controller, Host route, and detached helper behavior are unchanged.
+- Verified the authenticated restart flow on DSH Desktop `0.4.0-rc.2`: Desktop exits and the relaunched app with its Harness Host returns successfully.
+- Updated the README, plugin detail documents, locale descriptions, and regression tests for the supported DSH versions.
+
 ## 1.1.1 — 2026-12-24
 
 - Fixed the Settings shortcut hint in the plugin-supplied account menu: DSH already returns tokenized keycaps (`["Ctrl", "+", ","]` on Windows), and the menu no longer re-joins them with an extra `+`. The hint now displays `Ctrl+,` instead of `Ctrl+++,`.

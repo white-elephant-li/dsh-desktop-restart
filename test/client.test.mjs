@@ -52,6 +52,13 @@ test('the account menu uses the token-safe formatter for its Settings row', () =
   assert.match(source, /shortcut:\s*formatShortcutHint\(settingsShortcut\)/)
 })
 
+test('the Client declares the current Cordis associated service key', () => {
+  const plugin = loadClientPlugin()
+
+  assert.ok(plugin.inject.includes('remote:account'))
+  assert.equal(plugin.inject.includes('remote.account'), false)
+})
+
 test('the Restart row uses the shared menu surface and interaction colors', () => {
   assert.match(source, /\.ddr-menu-item\s*\{[^}]*\bbackground:\s*transparent;/)
   assert.match(source, /\.ddr-menu-item:hover:not\(\[aria-disabled="true"\]\)\s*\{\s*background:\s*var\(--dsw-alias-interactive-bg-hover\);/)

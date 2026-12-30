@@ -15,5 +15,5 @@ Adds **Restart** to the DSH Desktop account popup at the bottom left. While enab
 ## Notes
 
 - Restarting interrupts running chats, tasks, and tools.
-- Supports Windows DSH Desktop `0.3.0-rc.4` only. Plain `dsh web` does not show the entry and rejects restart requests.
+- Supports Windows DSH Desktop `0.4.0-rc.1` and `0.4.0-rc.2`; the restart flow has been verified on `0.4.0-rc.2`. Plain `dsh web` does not show the entry and rejects restart requests.
 - Local diagnostics are written under `$DSH_HOME/dsh-desktop-restart/` and contain only PIDs, timestamps, startup results, and errors—not credentials.

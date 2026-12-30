@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-desktop-restart",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "description": "Adds a Restart action to the DSH Desktop account popup and safely relaunches the Desktop app and its Harness host.",
@@ -54,6 +54,6 @@
     }
   },
   "engines": {
-    "dsh": "^0.3.0-rc.4"
+    "dsh": "^0.4.0-rc.1"
   }
 }

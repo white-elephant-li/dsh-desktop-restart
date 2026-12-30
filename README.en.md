@@ -71,7 +71,7 @@ npm run audit:public
 
 ## How restart is wired in
 
-DSH Desktop `0.3.0-rc.4` does not expose a restart method in its preload/API, and its Host has no `ctx.appExit` or built-in restart service. The plugin therefore provides the integration points in its own Host:
+DSH Desktop `0.4.0-rc.1` and `0.4.0-rc.2` do not expose a restart method to plugins through their preload/API, and their Host has no `ctx.appExit` or built-in restart service. The plugin therefore provides the integration points in its own Host:
 
 | Part | Location | Role |
 | --- | --- | --- |
@@ -113,7 +113,7 @@ DSH Desktop `0.3.0-rc.4` does not expose a restart method in its preload/API, an
 
 ## Compatibility and known limitations
 
-- Verified only on **Windows 11 + DSH Desktop `0.3.0-rc.4`**; `engines.dsh` declares `^0.3.0-rc.4`.
+- Supported on **Windows 11 + DSH Desktop `0.4.0-rc.1` / `0.4.0-rc.2`**; `engines.dsh` declares `^0.4.0-rc.1`. The restart flow has been verified on `0.4.0-rc.2`.
 - Plain `dsh web` does not render the entry, and the Host route rejects restart requests with `501 unsupported`.
 - DSH's `settings.launcher` is a single-occupant slot with no separate child slot for menu items. While enabled, the plugin supplies a compatible account menu that keeps Settings, Feedback, and Sign in / Sign out; disabling or removing it restores the official implementation immediately. The Settings shortcut hint uses the keycaps returned by DSH directly. `test/client.test.mjs` covers the Windows duplicate-plus regression, multiple modifiers, macOS symbols, and an unavailable shortcut. Re-check this compatibility when DSH changes the official menu or shortcut data structure.
 - The implementation relies on the parent/child relationship between the Desktop main process and the Harness Host, plus Windows process command-line queries. If Desktop is started by an incompatible custom shell, the plugin refuses to exit so it cannot kill an unrelated process.
@@ -142,7 +142,7 @@ dsh-desktop-restart/
 
 ## Changelog
 
-Version `1.1.1` fixes the Settings shortcut hint (now `Ctrl+,` from DSH's own keycap tokens), makes the Restart row share the other menu rows' resting surface, icon color, and hover / keyboard-focus feedback, and contains behavior-preserving internal refactors. See [CHANGELOG.md](CHANGELOG.md) for the full history and the [Releases](https://github.com/white-elephant-li/dsh-desktop-restart/releases) page for versioned downloads.
+Version `1.1.2` supports DSH Desktop `0.4.0-rc.1` and `0.4.0-rc.2`, migrates the Client's associated service injection key to `remote:account`, and verifies the authenticated restart flow on `0.4.0-rc.2`. See [CHANGELOG.md](CHANGELOG.md) for the full history and the [Releases](https://github.com/white-elephant-li/dsh-desktop-restart/releases) page for versioned downloads.
 
 ## License
 

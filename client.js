@@ -1509,7 +1509,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.account', 'accountUi'],
+      inject: ['slots', 'locale', 'remote', 'remote:account', 'accountUi'],
       // Exposed for the public-release regression test; DSH only consumes inject/apply.
       formatShortcutHint,
       apply(ctx) {

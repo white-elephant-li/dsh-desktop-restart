@@ -15,5 +15,5 @@
 ## 注意
 
 - 重启会中断正在运行的对话、任务和工具。
-- 仅支持 Windows 上的 DSH Desktop `0.3.0-rc.4`；普通 `dsh web` 不显示入口并拒绝重启请求。
+- 支持 Windows 上的 DSH Desktop `0.4.0-rc.1` 与 `0.4.0-rc.2`，重启流程已在 `0.4.0-rc.2` 上验证；普通 `dsh web` 不显示入口并拒绝重启请求。
 - 本地诊断日志位于 `$DSH_HOME/dsh-desktop-restart/`，只记录 PID、时间、启动结果与错误，不包含凭据。

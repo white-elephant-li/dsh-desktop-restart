@@ -6,7 +6,7 @@
  *   POST /dsh-desktop-restart  -> start one detached relaunch helper and ask
  *                                 the Electron main process to exit
  *
- * DeepSeek Harness Desktop 0.3.0-rc.4 does not expose a renderer restart API
+ * DeepSeek Harness Desktop 0.4.0-rc.1 and 0.4.0-rc.2 do not expose a renderer restart API
  * or ctx.appExit in its Host process. The helper therefore waits for the owned
  * Desktop main and Host processes to release the app, then launches the same
  * installed executable again. No core files are changed.
