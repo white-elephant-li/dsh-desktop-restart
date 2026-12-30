@@ -14,15 +14,14 @@ On Windows, the Settings row shows the official shortcut hint `Ctrl+,`.
 
 ## Features
 
-- **Consistent with the existing menu**: keeps the official account menu's width, row height, icon grid, and rounded corners. Restart shares the other menu rows' transparent resting surface, text and icon colors, and hover / keyboard-focus feedback. A divider separates it from the account actions.
-- **Accurate shortcut hint**: uses the tokenized keycaps supplied by DSH. On Windows DSH returns `["Ctrl", "+", ","]`, where `"+"` is its own separator token; the plugin joins the tokens once, so the hint reads `Ctrl+,` instead of `Ctrl+++,`.
-- **Clear confirmation**: the title block and warning explain that running chats, tasks, and tools will be interrupted.
+- **Restart the whole Desktop in one step**: the account popup in the bottom-left corner offers a **Restart** action that, once confirmed, relaunches DeepSeek Harness Desktop together with its Harness Host, with no manual quit-and-reopen.
+- **Clear confirmation before restarting**: the dialog is titled "Restart Harness?" and uses a branded title block with an icon plus a warning that running chats, tasks, and tools will be interrupted.
 - **Safe cancellation**: Cancel, the top-right close button, `Esc`, and a click on the mask only close the dialog. They send no request, write no file, and exit no process. Focus starts on Cancel.
-- **Keyboard and accessibility support**: menu items support arrow keys, `Home` / `End`, `Esc`, and natural `Tab` navigation. Dialogs provide focus containment, `aria-modal`, `aria-busy`, `aria-live`, and focus restoration on close.
-- **Single-flight execution**: the Client uses a synchronous lock and the Host keeps an in-process `restarting` state. Repeated clicks or requests cannot start multiple helpers.
-- **Visible failure feedback**: launch, exit, or timeout failures switch to a failure dialog with Close and Retry; technical details remain collapsed behind a disclosure control.
+- **Single-flight, no duplicate restarts**: the Client uses a synchronous lock and the Host keeps an in-process `restarting` state, so repeated clicks or requests cannot start multiple relaunch helpers.
+- **Visible failure feedback**: launch, exit, or timeout failures switch to a failure dialog with Close and Retry; technical details stay collapsed behind a disclosure control.
+- **Reliable relaunch**: before exiting, the Host verifies that its parent is the installed DeepSeek Harness executable; a detached helper waits for the old main process and Host to exit, restores the original main-process command line, removes environment variables that belong only to the Node child, and starts a new Desktop instance.
+- **Fits the official account menu**: keeps the official menu's width, row height, icon grid, and rounded corners, with a divider before the account actions; the Settings shortcut hint (`Ctrl+,` on Windows) is preserved, and the menu and dialogs support arrow keys, `Home` / `End`, `Esc`, natural `Tab` navigation, and accessibility semantics such as `aria-modal` and `aria-live`.
 - **Small, clean runtime**: restart state is owned by `useRestartController`, which aborts pending requests and polling on close or unmount. Styles are injected once through `ctx.effect` and removed when the plugin unloads.
-- **Compatibility guard**: before exiting, the Host verifies that its parent is the installed DeepSeek Harness executable. The relaunch helper restores the original main-process command line and removes environment variables that belong only to the Node child.
 
 ## User experience
 
